@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TIKC Social Media Analytics — Aug 17–23, 2026</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --gold: #D09E00; --gold-light: #EDC62B; --white: #FFFFFF;
+      --bg: #070602; --overlay: #0E0B04; --gray: #B6B6B6;
+      --gold-dim: rgba(208,158,0,0.15); --gold-border: rgba(208,158,0,0.30);
+      --gold-glow: rgba(237,198,43,0.06);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--white); line-height: 1.6; }
+
+    /* LOGO */
+    .logo-badge { width:72px; height:72px; flex-shrink:0; background:linear-gradient(135deg,#1c1500,#2a1e00); border:2px solid var(--gold); border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; filter:drop-shadow(0 0 12px rgba(208,158,0,0.55)); }
+    .logo-badge .lb-main { font-size:1.15rem; font-weight:900; color:var(--gold-light); letter-spacing:0.06em; line-height:1; }
+    .logo-badge .lb-sub  { font-size:0.38rem; color:var(--gold); letter-spacing:0.18em; text-transform:uppercase; margin-top:4px; }
+
+    /* HEADER */
+    header { background:var(--overlay); border-bottom:2px solid var(--gold); padding:28px 40px; display:flex; align-items:center; gap:20px; }
+    .header-text h1 { font-size:1.75rem; font-weight:800; color:var(--gold-light); letter-spacing:0.02em; }
+    .header-text p  { color:var(--gray); font-size:0.88rem; margin-top:4px; }
+    .header-badge { margin-left:auto; background:var(--gold-dim); border:1px solid var(--gold-border); border-radius:10px; padding:12px 22px; text-align:right; flex-shrink:0; }
+    .header-badge .week    { font-size:1rem; font-weight:700; color:var(--gold-light); }
+    .header-badge .gendate { font-size:0.74rem; color:var(--gray); margin-top:3px; }
+
+    /* LAYOUT */
+    main { max-width:1200px; margin:0 auto; padding:44px 24px; }
+    section { margin-bottom:56px; }
+    h2.section-title { font-size:0.78rem; font-weight:800; color:var(--gold); text-transform:uppercase; letter-spacing:0.14em; border-left:4px solid var(--gold); padding-left:12px; margin-bottom:24px; }
+
+    /* MILESTONE BANNER */
+    .milestone { background:rgba(82,196,26,0.07); border:1px solid rgba(82,196,26,0.30); border-left:4px solid #52c41a; border-radius:8px; padding:13px 18px; margin-bottom:32px; font-size:0.85rem; color:#b7eb8f; line-height:1.55; }
+    .milestone strong { color:#95de64; }
+    .notice { background:rgba(255,200,0,0.06); border:1px solid rgba(255,200,0,0.22); border-left:4px solid #D09E00; border-radius:8px; padding:12px 16px; font-size:0.82rem; color:#FFCC00; margin-bottom:16px; }
+
+    /* KPI */
+    .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:16px; }
+    .kpi-card { background:var(--overlay); border:1px solid var(--gold-border); border-radius:14px; padding:22px 18px; text-align:center; position:relative; overflow:hidden; transition:transform 0.2s,box-shadow 0.2s; }
+    .kpi-card::before { content:''; position:absolute; inset:0; background:var(--gold-glow); pointer-events:none; }
+    .kpi-card:hover { transform:translateY(-4px); box-shadow:0 10px 36px rgba(208,158,0,0.22); }
+    .kpi-icon  { font-size:1.5rem; margin-bottom:8px; }
+    .kpi-value { font-size:2.1rem; font-weight:900; color:var(--gold-light); line-height:1; }
+    .kpi-label { font-size:0.72rem; color:var(--gray); text-transform:uppercase; letter-spacing:0.09em; margin-top:7px; }
+    .kpi-sub   { font-size:0.71rem; color:var(--gold); margin-top:5px; }
+    .kpi-sub.down { color:#ff7875; }
+    .kpi-sub.up   { color:#95de64; }
+
+    /* TABLES */
+    .table-wrap { overflow-x:auto; border-radius:12px; border:1px solid var(--gold-border); }
+    table { width:100%; border-collapse:collapse; font-size:0.86rem; }
+    thead tr { background:var(--gold); }
+    thead th { color:var(--bg); font-weight:800; text-transform:uppercase; letter-spacing:0.07em; padding:12px 16px; text-align:left; font-size:0.74rem; white-space:nowrap; }
+    tbody tr { border-bottom:1px solid rgba(208,158,0,0.10); }
+    tbody tr:nth-child(even) { background:rgba(237,198,43,0.03); }
+    tbody tr:hover { background:rgba(237,198,43,0.07); }
+    tbody td { padding:11px 16px; color:var(--white); }
+    td.muted { color:var(--gray); font-style:italic; font-size:0.82rem; }
+    td.peak  { color:var(--gold-light); font-weight:800; }
+    td.na    { color:#555; font-style:italic; font-size:0.82rem; }
+    td.up    { color:#95de64; font-weight:700; }
+    td.dn    { color:#ff7875; font-weight:700; }
+    tfoot tr { background:rgba(208,158,0,0.13); border-top:2px solid var(--gold); }
+    tfoot td { padding:12px 16px; font-weight:800; color:var(--gold-light); }
+    .platform-fb { color:#5890FF; font-weight:700; }
+    .platform-ig { color:#E1306C; font-weight:700; }
+    .platform-li { color:#4A90D9; font-weight:700; }
+    .badge-this { display:inline-block; font-size:0.65rem; font-weight:800; letter-spacing:0.06em; background:rgba(208,158,0,0.2); border:1px solid rgba(208,158,0,0.4); color:var(--gold-light); border-radius:4px; padding:1px 7px; margin-left:6px; vertical-align:middle; text-transform:uppercase; }
+
+    /* CHARTS */
+    .chart-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:22px; }
+    .chart-card { background:var(--overlay); border:1px solid var(--gold-border); border-radius:14px; padding:24px; }
+    .chart-title { font-size:0.78rem; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:0.09em; margin-bottom:18px; }
+    .chart-card canvas { max-height:260px; }
+    .chart-full { grid-column:1/-1; }
+
+    /* PLATFORM DEEP DIVE */
+    .platform-header { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; padding:14px 20px; border-radius:10px; border:1px solid; }
+    .platform-header.fb { border-color:rgba(88,144,255,0.35); background:rgba(88,144,255,0.05); }
+    .platform-header.ig { border-color:rgba(225,48,108,0.35); background:rgba(225,48,108,0.05); }
+    .platform-header.li { border-color:rgba(74,144,217,0.35); background:rgba(74,144,217,0.05); }
+    .platform-header .pname  { font-weight:800; font-size:1rem; }
+    .platform-header .pstats { margin-left:auto; font-size:0.81rem; color:var(--gray); display:flex; gap:20px; flex-wrap:wrap; }
+    .platform-header .pstats b { color:var(--white); }
+    .post-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px; }
+    .post-card { background:var(--overlay); border:1px solid var(--gold-border); border-radius:11px; padding:18px; transition:box-shadow 0.2s; }
+    .post-card:hover { box-shadow:0 4px 22px rgba(208,158,0,0.15); }
+    .post-meta  { display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+    .post-date  { font-size:0.74rem; color:var(--gray); background:rgba(182,182,182,0.1); border-radius:4px; padding:2px 8px; }
+    .badge         { font-size:0.68rem; font-weight:800; text-transform:uppercase; letter-spacing:0.06em; border-radius:4px; padding:2px 9px; }
+    .badge-batch   { background:rgba(208,158,0,0.18); color:var(--gold-light); }
+    .badge-image   { background:rgba(88,144,255,0.14); color:#5890FF; }
+    .badge-peak    { background:rgba(237,198,43,0.25); color:var(--gold-light); }
+    .badge-nopost  { background:rgba(182,182,182,0.10); color:var(--gray); }
+    .post-topic { font-size:0.9rem; font-weight:700; color:var(--white); margin-bottom:8px; }
+    .post-stats { display:flex; gap:16px; font-size:0.78rem; color:var(--gray); margin-top:8px; flex-wrap:wrap; }
+    .post-stats b { color:var(--gold-light); }
+
+    /* INSIGHTS */
+    .insight-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:16px; }
+    .insight-card { background:var(--overlay); border-left:4px solid var(--gold); border-radius:0 11px 11px 0; padding:16px 20px; transition:box-shadow 0.2s; }
+    .insight-card:hover { box-shadow:0 4px 20px rgba(208,158,0,0.12); }
+    .insight-icon  { font-size:1.25rem; margin-bottom:6px; }
+    .insight-title { font-size:0.76rem; font-weight:800; color:var(--gold-light); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:5px; }
+    .insight-body  { font-size:0.83rem; color:var(--gray); line-height:1.55; }
+
+    /* FOOTER */
+    footer { background:var(--overlay); border-top:1px solid var(--gold-border); padding:22px 40px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:0.77rem; color:var(--gray); }
+    .footer-brand { color:var(--gold); font-weight:700; font-size:0.85rem; }
+    .footer-note  { font-style:italic; }
+
+    @media (max-width:640px) {
+      header { flex-direction:column; align-items:flex-start; }
+      .header-badge { margin-left:0; }
+      main { padding:28px 14px; }
+      footer { flex-direction:column; align-items:flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo-badge">
+    <span class="lb-main">TIKC</span>
+    <span class="lb-sub">Knowledge Ctr</span>
+  </div>
+  <div class="header-text">
+    <h1>Social Media Analytics Report</h1>
+    <p>Team Integrity Knowledge Center &nbsp;·&nbsp; Burr Ridge, IL</p>
+  </div>
+  <div class="header-badge">
+    <div class="week">Aug 17 – 23, 2026</div>
+    <div class="gendate">Generated August 24, 2026</div>
+  </div>
+</header>
+
+<main>
+
+<!-- MILESTONE BANNER -->
+<div class="milestone">
+  🎉 <strong>Facebook Impressions Are Live!</strong> TIKC Facebook is now fully tracking — 823 confirmed impressions for Fri–23 Aug. Mon–Thu impressions are still in Facebook’s 24–48 hr processing queue and will be reflected in next week’s report. All post counts and shares are fully accurate.
+</div>
+
+<!-- 1 · KPI -->
+<section>
+  <h2 class="section-title">📊 Weekly Performance Overview</h2>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon">👁️</div>
+      <div class="kpi-value">1,810</div>
+      <div class="kpi-label">Total Impressions</div>
+      <div class="kpi-sub down">↓ −40.2% vs prior week*</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">❤️</div>
+      <div class="kpi-value">33</div>
+      <div class="kpi-label">Total Likes</div>
+      <div class="kpi-sub down">↓ −60.2% · FB:14 · IG:14 · LI:5</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">👥</div>
+      <div class="kpi-value">+6</div>
+      <div class="kpi-label">Net New Followers</div>
+      <div class="kpi-sub">Instagram only · same as prior week</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">🔄</div>
+      <div class="kpi-value">109</div>
+      <div class="kpi-label">Total Shares</div>
+      <div class="kpi-sub up">↑ +14.7% · FB:108 · IG:1</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">💬</div>
+      <div class="kpi-value">0</div>
+      <div class="kpi-label">Comments</div>
+      <div class="kpi-sub">All platforms this week</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon">📝</div>
+      <div class="kpi-value">53</div>
+      <div class="kpi-label">Posts Published</div>
+      <div class="kpi-sub up">↑ +26.2% · FB:29 · IG:3 · LI:21</div>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · PLATFORM COMPARISON -->
+<section>
+  <h2 class="section-title">🏆 Platform Comparison</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Platform</th><th>Posts</th><th>Impressions</th><th>Reach</th><th>Likes</th><th>Comments</th><th>Shares</th><th>Net Followers</th><th>Imp / Post</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="platform-fb">📘 Facebook</td>
+          <td class="peak">29</td><td>823*</td><td>236*</td><td>14</td><td>0</td><td class="peak">108</td><td>0</td><td>28.4*</td>
+        </tr>
+        <tr>
+          <td class="platform-ig">📸 Instagram</td>
+          <td>3</td><td>432</td><td>166</td><td>14</td><td>0</td><td>1</td><td class="peak">+6</td><td>144.0</td>
+        </tr>
+        <tr>
+          <td class="platform-li">💼 LinkedIn</td>
+          <td>21</td><td>555</td><td>265</td><td>5</td><td>0</td><td>0</td><td>0</td><td>26.4</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr><td>TOTAL</td><td>53</td><td>1,810*</td><td>667*</td><td>33</td><td>0</td><td>109</td><td>+6</td><td>—</td></tr>
+      </tfoot>
+    </table>
+  </div>
+  <p style="font-size:0.74rem;color:var(--gray);margin-top:10px;font-style:italic;">⚠️ Facebook impressions (Mon–Thu) still in 24–48 hr processing queue. Fri–Sun impressions (823) are confirmed. Final FB weekly total will be higher once Mon–Thu data clears.</p>
+</section>
+
+<!-- 3 · DAILY BREAKDOWN -->
+<section>
+  <h2 class="section-title">🗓️ Daily Breakdown — Aug 17–23, 2026</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Day</th><th>Date</th><th>FB Imp.</th><th>IG Imp.</th><th>LI Imp.</th><th>Combined</th><th>FB Posts</th><th>IG Posts</th><th>LI Posts</th><th>Likes</th><th>Shares</th><th>IG Followers</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Mon</td><td>Aug 17</td><td class="na">⏳</td><td>98</td><td>54</td><td><b>152+</b></td><td>4</td><td>1</td><td>1</td><td>3</td><td>—</td><td>+2</td><td class="muted">Strong IG opener (98 imp); LI steady at 54; FB 4 posts but imp pending</td></tr>
+        <tr><td>Tue</td><td>Aug 18</td><td class="na">⏳</td><td>52</td><td>60</td><td><b>112+</b></td><td>2</td><td>0</td><td>2</td><td>2</td><td>—</td><td>+1</td><td class="muted">Quiet day; no IG post; LI narrowly edges IG (60 vs 52)</td></tr>
+        <tr><td>Wed</td><td>Aug 19</td><td class="na">⏳</td><td>74</td><td>73</td><td><b>147+</b></td><td>5</td><td>1</td><td>5</td><td>8</td><td>—</td><td>+1</td><td class="muted">Highest engagement day (8 likes); IG + LI nearly tied; 11 total posts published</td></tr>
+        <tr><td>Thu</td><td>Aug 20</td><td class="na">⏳</td><td>21</td><td>111</td><td><b>132+</b></td><td>8</td><td>0</td><td>3</td><td>0</td><td>—</td><td>0</td><td class="muted">LI peaks at 111 imp; FB busiest day (8 posts) but 0 likes; IG drops to 21 imp</td></tr>
+        <tr><td>Fri</td><td>Aug 21</td><td class="peak">433</td><td>133</td><td>50</td><td class="peak">⭐ 616</td><td>4</td><td>1</td><td>4</td><td>6</td><td>108</td><td>+1</td><td class="muted">Peak day — FB first full imp day (433); IG post 133 imp; 108 FB shares recorded</td></tr>
+        <tr><td>Sat</td><td>Aug 22</td><td>253</td><td>43</td><td>49</td><td><b>345</b></td><td>3</td><td>0</td><td>3</td><td>0</td><td>—</td><td>+1</td><td class="muted">FB carry-over 253 imp; IG + LI hold steady; strong Sat showing for all platforms</td></tr>
+        <tr><td>Sun</td><td>Aug 23</td><td>137</td><td>11</td><td>158</td><td><b>306</b></td><td>3</td><td>0</td><td>3</td><td>9</td><td>—</td><td>0</td><td class="muted">LI surprise peak (158 imp — best LI day of week); 9 FB likes; IG tails off</td></tr>
+      </tbody>
+      <tfoot>
+        <tr><td colspan="2">TOTAL</td><td>823*</td><td>432</td><td>555</td><td>1,810*</td><td>29</td><td>3</td><td>21</td><td>33</td><td>109</td><td>+6</td><td></td></tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+
+<!-- 4 · WOW COMPARISON -->
+<section>
+  <h2 class="section-title">📊 Week-over-Week Comparison</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Metric</th><th>Aug 10–16</th><th>Aug 17–23 <span class="badge-this">THIS WEEK</span></th><th>Change</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Total Posts</td><td>42</td><td class="peak">53</td><td class="up">▲ +26.2%</td></tr>
+        <tr><td>&nbsp;&nbsp; 📘 Facebook</td><td>20</td><td class="peak">29</td><td class="up">▲ +45.0%</td></tr>
+        <tr><td>&nbsp;&nbsp; 📸 Instagram</td><td>3</td><td>3</td><td>— 0.0%</td></tr>
+        <tr><td>&nbsp;&nbsp; 💼 LinkedIn</td><td>19</td><td>21</td><td class="up">▲ +10.5%</td></tr>
+        <tr><td>Total Impressions</td><td>3,026</td><td>1,810*</td><td class="dn">▼ −40.2%*</td></tr>
+        <tr><td>&nbsp;&nbsp; 📘 Facebook</td><td>0*</td><td class="peak">823*</td><td class="up">▲ First live data!</td></tr>
+        <tr><td>&nbsp;&nbsp; 📸 Instagram</td><td>1,774</td><td>432</td><td class="dn">▼ −75.7%</td></tr>
+        <tr><td>&nbsp;&nbsp; 💼 LinkedIn</td><td>1,252</td><td>555</td><td class="dn">▼ −55.7%</td></tr>
+        <tr><td>Total Likes</td><td>83</td><td>33</td><td class="dn">▼ −60.2%</td></tr>
+        <tr><td>Total Shares</td><td>95</td><td class="peak">109</td><td class="up">▲ +14.7%</td></tr>
+        <tr><td>Comments</td><td>6</td><td>0</td><td class="dn">▼ −100%</td></tr>
+        <tr><td>New Followers</td><td>+6</td><td>+6</td><td>— Steady</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p style="font-size:0.74rem;color:var(--gray);margin-top:10px;font-style:italic;">*FB Mon–Thu impressions still processing — true WoW impression change will improve once full FB data clears. IG decline partly reflects last week’s exceptional Fri spike (699 imp) which was an outlier.</p>
+</section>
+
+<!-- 5 · VISUAL ANALYTICS -->
+<section>
+  <h2 class="section-title">📈 Visual Analytics</h2>
+  <div class="chart-grid">
+    <div class="chart-card chart-full">
+      <div class="chart-title">Combined Daily Impressions — All Platforms (Aug 17–23)</div>
+      <canvas id="chartLine"></canvas>
+    </div>
+    <div class="chart-card chart-full">
+      <div class="chart-title">Daily Posts Published by Platform</div>
+      <canvas id="chartPosts"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Total Impressions by Platform</div>
+      <canvas id="chartImpDoughnut"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Total Likes by Platform</div>
+      <canvas id="chartLikesDoughnut"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Daily Likes — Stacked All Platforms</div>
+      <canvas id="chartLikesBar"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Instagram Follower Growth (Daily)</div>
+      <canvas id="chartFollowers"></canvas>
+    </div>
+    <div class="chart-card chart-full">
+      <div class="chart-title">Week-over-Week — Impressions by Platform</div>
+      <canvas id="chartWoW"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · PLATFORM DEEP DIVE -->
+<section>
+  <h2 class="section-title">🔍 Platform Deep Dive</h2>
+
+  <!-- FACEBOOK -->
+  <div class="platform-header fb">
+    <span class="pname platform-fb">📘 Facebook — Team Integrity Knowledge Center</span>
+    <div class="pstats">
+      <span>Posts: <b>29</b></span>
+      <span>Impressions: <b>823*</b></span>
+      <span>Reach: <b>236*</b></span>
+      <span>Shares: <b>108</b></span>
+      <span>Likes: <b>14</b></span>
+    </div>
+  </div>
+  <div class="notice">⚠️ Mon–Thu impressions still processing (24–48 hr Facebook lag). Fri–Sun (823 imp, 236 reach) are confirmed. Full week impressions will be higher. Post counts and shares are 100% accurate.</div>
+  <div class="post-grid">
+    <div class="post-card"><div class="post-meta"><span class="post-date">Mon Aug 17</span><span class="badge badge-batch">4 Posts</span></div><div class="post-topic">Week Opener</div><div class="post-stats"><span>Imp: <b>⏳</b></span><span>Likes: <b>0*</b></span></div></div>
+    <div class="post-card"><div class="post-meta"><span class="post-date">Tue Aug 18</span><span class="badge badge-batch">2 Posts</span></div><div class="post-topic">Midweek Content</div><div class="post-stats"><span>Imp: <b>⏳</b></span><span>Likes: <b>0*</b></span></div></div>
+    <div class="post-card"><div class="post-meta"><span class="post-date">Wed Aug 19</span><span class="badge badge-batch">5 Posts</span></div><div class="post-topic">High Volume Day</div><div class="post-stats"><span>Imp: <b>⏳</b></span><span>Likes: <b>0*</b></span></div></div>
+    <div class="post-card"><div class="post-meta"><span class="post-date">Thu Aug 20</span><span class="badge badge-batch">8 Posts</span></div><div class="post-topic">Busiest FB Day — 8 Posts</div><div class="post-stats"><span>Imp: <b>⏳</b></span><span>Likes: <b>0*</b></span></div></div>
+    <div class="post-card" style="border-color:rgba(237,198,43,0.4);"><div class="post-meta"><span class="post-date">Fri Aug 21 ⭐</span><span class="badge badge-peak">First Live Impressions!</span></div><div class="post-topic">FB Analytics Go Live — 4 Posts</div><div class="post-stats"><span>Imp: <b style="color:var(--gold-light)">433</b></span><span>Reach: <b>~80</b></span><span>Likes: <b>5</b></span></div></div>
+    <div class="post-card"><div class="post-meta"><span class="post-date">Sat Aug 22</span><span class="badge badge-batch">3 Posts</span></div><div class="post-topic">Weekend Carry-Over</div><div class="post-stats"><span>Imp: <b>253</b></span><span>Likes: <b>0</b></span></div></div>
+    <div class="post-card"><div class="post-meta"><span class="post-date">Sun Aug 23</span><span class="badge badge-batch">3 Posts</span></div><div class="post-topic">Sunday Wrap</div><div class="post-stats"><span>Imp: <b>137</b></span><span>Likes: <b>9</b></span></div></div>
+  </div>
+
+  <!-- INSTAGRAM -->
+  <div class="platform-header ig" style="margin-top:40px;">
+    <span class="pname platform-ig">📸 Instagram — @teamintegrityknowledgecenter</span>
+    <div class="pstats">
+      <span>Posts: <b>3</b></span><span>Impressions: <b>432</b></span><span>Reach: <b>166</b></span><span>Likes: <b>14</b></span><span>New Followers: <b>+6</b></span>
+    </div>
+  </div>
+  <div class="post-grid">
+    <div class="post-card"><div class="post-meta"><span class="post-date">Mon Aug 17</span><span class="badge badge-image">Post 1 of 3</span></div><div class="post-topic">Week Opener</div><div class="post-stats"><span>Imp: <b>98</b></span><span>Likes: <b>3</b></span><span>Followers: <b>+2</b></span></div></div>
+    <div class="post-card"><div class="post-meta"><span class="post-date">Wed Aug 19</span><span class="badge badge-image">Post 2 of 3</span></div><div class="post-topic">Midweek Content</div><div class="post-stats"><span>Imp: <b>74</b></span><span>Likes: <b>6</b></span><span>Followers: <b>+1</b></span></div></div>
+    <div class="post-card"><div class="post-meta"><span class="post-date">Fri Aug 21 ⭐</span><span class="badge badge-image">Post 3 of 3 — Best Day</span></div><div class="post-topic">Peak Post — 133 Impressions</div><div class="post-stats"><span>Imp: <b>133</b></span><span>Likes: <b>5</b></span><span>Followers: <b>+1</b></span></div></div>
+    <div class="post-card" style="border-color:rgba(225,48,108,0.15);"><div class="post-meta"><span class="post-date">Multiple Days</span><span class="badge badge-nopost">No Post</span></div><div class="post-topic">Organic Residual</div><div class="post-stats"><span>Tue: <b>52 imp</b></span><span>Thu: <b>21 imp</b></span><span>Sat: <b>43 imp</b></span></div></div>
+  </div>
+  <p style="font-size:0.74rem;color:var(--gray);margin-top:10px;font-style:italic;">IG impressions (432) are lower than last week’s 1,774 — last week’s Fri spike (699 imp) was an outlier. This week’s Fri post (133 imp) represents more typical weekly performance for TIKC Instagram.</p>
+
+  <!-- LINKEDIN -->
+  <div class="platform-header li" style="margin-top:40px;">
+    <span class="pname platform-li">💼 LinkedIn — Team Integrity Knowledge Center</span>
+    <div class="pstats">
+      <span>Posts: <b>21</b></span><span>Impressions: <b>555</b></span><span>Reach: <b>265</b></span><span>Likes: <b>5</b></span><span>New Followers: <b>0</b></span>
+    </div>
+  </div>
+  <div class="post-grid">
+    <div class="post-card"><div class="post-meta"><span class="post-date">Mon Aug 17</span><span class="badge badge-batch">1 Post</span></div><div class="post-topic">Week Opener</div><div class="post-stats"><span>Imp: <b>54</b></span><span>Likes: <b>0</b></span></div></div>
+    <div class="post-card"><div class="post-meta"><span class="post-date">Tue Aug 18</span><span class="badge badge-batch">2 Posts</span></div><div class="post-topic">Tuesday Push</div><div class="post-stats"><span>Imp: <b>60</b></span><span>Likes: <b>2</b></span></div></div>
+    <div class="post-card"><div class="post-meta"><span class="post-date">Wed Aug 19</span><span class="badge badge-batch">5 Posts</span></div><div class="post-topic">Mid-Week High Volume</div><div class="post-stats"><span>Imp: <b>73</b></span><span>Likes: <b>2</b></span></div></div>
+    <div class="post-card"><div class="post-meta"><span class="post-date">Thu Aug 20</span><span class="badge badge-batch">3 Posts</span></div><div class="post-topic">Thursday — Peak LI Day</div><div class="post-stats"><span>Imp: <b>111</b></span><span>Likes: <b>0</b></span></div></div>
+    <div class="post-card"><div class="post-meta"><span class="post-date">Fri Aug 21</span><span class="badge badge-batch">4 Posts</span></div><div class="post-topic">Friday Content</div><div class="post-stats"><span>Imp: <b>50</b></span><span>Likes: <b>1</b></span></div></div>
+    <div class="post-card"><div class="post-meta"><span class="post-date">Sat Aug 22</span><span class="badge badge-batch">3 Posts</span></div><div class="post-topic">Weekend Publish</div><div class="post-stats"><span>Imp: <b>49</b></span><span>Likes: <b>0</b></span></div></div>
+    <div class="post-card" style="border-color:rgba(74,144,217,0.35);"><div class="post-meta"><span class="post-date">Sun Aug 23 ⭐</span><span class="badge badge-peak">3 Posts — Best LI Day</span></div><div class="post-topic">Sunday Surprise — 158 Impressions</div><div class="post-stats"><span>Imp: <b style="color:var(--gold-light)">158</b></span><span>Likes: <b>0</b></span></div></div>
+  </div>
+  <p style="font-size:0.74rem;color:var(--gray);margin-top:10px;font-style:italic;">Sunday Aug 23 was LinkedIn’s strongest single day (158 imp) — unusual pattern, typically Mon–Thu peak. Worth monitoring whether Sunday posting consistently drives higher LI reach for TIKC.</p>
+</section>
+
+<!-- 7 · INSIGHTS -->
+<section>
+  <h2 class="section-title">💡 Key Insights &amp; Recommendations</h2>
+  <div class="insight-grid">
+    <div class="insight-card"><div class="insight-icon">🎉</div><div class="insight-title">Facebook Goes Live</div><div class="insight-body">TIKC Facebook recorded its first confirmed impressions: 823 tracked for Fri–23 Aug. Mon–Thu are still in Facebook’s processing queue. The platform is now fully operational and will deliver complete weekly data from next report onward.</div></div>
+    <div class="insight-card"><div class="insight-icon">🔄</div><div class="insight-title">Shares Hit New High — 108</div><div class="insight-body">FB shares climbed to 108 this week (+24.1% from 87 last week) — the highest ever tracked for TIKC. Audience virality on Facebook is consistently strong and growing, even before full impressions are confirmed.</div></div>
+    <div class="insight-card"><div class="insight-icon">📸</div><div class="insight-title">IG Returned to Baseline</div><div class="insight-body">Instagram’s 432 impressions reflect a return to typical performance after last week’s exceptional 1,774 spike. Friday’s post (133 imp) performed solidly. Consistency at 400–500 impressions/week should be the new baseline expectation.</div></div>
+    <div class="insight-card"><div class="insight-icon">💼</div><div class="insight-title">LinkedIn Sunday Surprise</div><div class="insight-body">Sunday Aug 23 produced 158 LI impressions — the single best LI day this week, surpassing the typical Mon–Thu peak window. Consider testing dedicated Sunday posts on LinkedIn to see if this pattern holds.</div></div>
+    <div class="insight-card"><div class="insight-icon">⚠️</div><div class="insight-title">Thu: 8 FB Posts, 0 Engagement</div><div class="insight-body">Thursday had TIKC’s most FB posts in a single day (8) but recorded zero likes and zero comments. Over-posting in a single day can dilute reach per post. Consider spreading Thursday’s content across Tue–Fri for better per-post performance.</div></div>
+    <div class="insight-card"><div class="insight-icon">👥</div><div class="insight-title">Followers Steady at +6</div><div class="insight-body">Instagram gained +6 new followers for the second consecutive week — a consistent growth signal. Monday’s post drove the most follower growth (+2) this week. Opening the week with strong content continues to drive new audience.</div></div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-brand">Team Integrity Knowledge Center</span>
+  <span>Social Media Analytics &nbsp;·&nbsp; Aug 17–23, 2026 &nbsp;·&nbsp; Generated August 24, 2026</span>
+  <span class="footer-note">*FB Mon–Thu impressions pending &nbsp;·&nbsp; API window: Aug 17–23, 2026</span>
+</footer>
+
+<!-- CHARTS -->
+<script>
+  const days = ['Mon 8/17','Tue 8/18','Wed 8/19','Thu 8/20','Fri 8/21','Sat 8/22','Sun 8/23'];
+  const G  = 'rgba(208,158,0,', GL = '#EDC62B', GD = '#D09E00';
+  const FB = 'rgba(88,144,255,', IG = 'rgba(225,48,108,', LI = 'rgba(74,144,217,';
+  const gc = { color:'#B6B6B6', font:{size:11} }, gd = 'rgba(208,158,0,0.08)';
+
+  // 1 — Combined Line
+  new Chart(document.getElementById('chartLine'),{
+    type:'line',
+    data:{ labels:days, datasets:[
+      { label:'Facebook',  data:[0,0,0,0,433,253,137], borderColor:FB+'0.9)', backgroundColor:FB+'0.08)', borderWidth:2.5, pointRadius:4, tension:0.35, fill:true },
+      { label:'Instagram', data:[98,52,74,21,133,43,11], borderColor:IG+'0.9)', backgroundColor:IG+'0.08)', borderWidth:2.5, pointRadius:4, tension:0.35, fill:true },
+      { label:'LinkedIn',  data:[54,60,73,111,50,49,158], borderColor:LI+'0.9)', backgroundColor:LI+'0.08)', borderWidth:2.5, pointRadius:4, tension:0.35, fill:true }
+    ]},
+    options:{ responsive:true, plugins:{ legend:{ labels:{ color:'#B6B6B6', font:{size:12}, boxWidth:14 }}}, scales:{ x:{ grid:{color:gd}, ticks:gc }, y:{ grid:{color:gd}, ticks:gc }}}
+  });
+
+  // 2 — Daily Posts Stacked
+  new Chart(document.getElementById('chartPosts'),{
+    type:'bar',
+    data:{ labels:days, datasets:[
+      { label:'Facebook',  data:[4,2,5,8,4,3,3], backgroundColor:FB+'0.65)', borderColor:FB+'0.9)', borderWidth:1, borderRadius:3 },
+      { label:'Instagram', data:[1,0,1,0,1,0,0], backgroundColor:IG+'0.65)', borderColor:IG+'0.9)', borderWidth:1, borderRadius:3 },
+      { label:'LinkedIn',  data:[1,2,5,3,4,3,3], backgroundColor:LI+'0.65)', borderColor:LI+'0.9)', borderWidth:1, borderRadius:3 }
+    ]},
+    options:{ responsive:true, plugins:{ legend:{ labels:{ color:'#B6B6B6', font:{size:12}, boxWidth:14 }}}, scales:{ x:{ stacked:true, grid:{color:gd}, ticks:gc }, y:{ stacked:true, grid:{color:gd}, ticks:gc }}}
+  });
+
+  // 3 — Impressions Doughnut
+  new Chart(document.getElementById('chartImpDoughnut'),{
+    type:'doughnut',
+    data:{ labels:['Facebook (823*)','Instagram (432)','LinkedIn (555)'], datasets:[{ data:[823,432,555], backgroundColor:[FB+'0.65)',IG+'0.70)',LI+'0.70)'], borderColor:[FB+'0.9)',IG+'0.9)',LI+'0.9)'], borderWidth:2 }]},
+    options:{ responsive:true, cutout:'60%', plugins:{ legend:{ position:'bottom', labels:{ color:'#B6B6B6', font:{size:11}, padding:14, boxWidth:12 }}}}
+  });
+
+  // 4 — Likes Doughnut
+  new Chart(document.getElementById('chartLikesDoughnut'),{
+    type:'doughnut',
+    data:{ labels:['Facebook (14)','Instagram (14)','LinkedIn (5)'], datasets:[{ data:[14,14,5], backgroundColor:[FB+'0.65)',IG+'0.70)',LI+'0.70)'], borderColor:[FB+'0.9)',IG+'0.9)',LI+'0.9)'], borderWidth:2 }]},
+    options:{ responsive:true, cutout:'60%', plugins:{ legend:{ position:'bottom', labels:{ color:'#B6B6B6', font:{size:11}, padding:14, boxWidth:12 }}}}
+  });
+
+  // 5 — Stacked Daily Likes
+  new Chart(document.getElementById('chartLikesBar'),{
+    type:'bar',
+    data:{ labels:days, datasets:[
+      { label:'Facebook',  data:[0,0,0,0,5,0,9], backgroundColor:FB+'0.65)', borderColor:FB+'0.9)', borderWidth:1, borderRadius:3 },
+      { label:'Instagram', data:[3,0,6,0,5,0,0], backgroundColor:IG+'0.65)', borderColor:IG+'0.9)', borderWidth:1, borderRadius:3 },
+      { label:'LinkedIn',  data:[0,2,2,0,1,0,0], backgroundColor:LI+'0.65)', borderColor:LI+'0.9)', borderWidth:1, borderRadius:3 }
+    ]},
+    options:{ responsive:true, plugins:{ legend:{ labels:{ color:'#B6B6B6', font:{size:12}, boxWidth:14 }}}, scales:{ x:{ stacked:true, grid:{color:gd}, ticks:gc }, y:{ stacked:true, grid:{color:gd}, ticks:gc }}}
+  });
+
+  // 6 — IG Follower Growth
+  new Chart(document.getElementById('chartFollowers'),{
+    type:'line',
+    data:{ labels:days, datasets:[{ label:'New Followers (IG)', data:[2,1,1,0,1,1,0], borderColor:IG+'0.9)', backgroundColor:IG+'0.12)', borderWidth:2.5, pointRadius:5, tension:0.35, fill:true }]},
+    options:{ responsive:true, plugins:{ legend:{ labels:{ color:'#B6B6B6', font:{size:12}, boxWidth:14 }}}, scales:{ x:{ grid:{color:gd}, ticks:gc }, y:{ grid:{color:gd}, ticks:{ color:'#B6B6B6', font:{size:11}, stepSize:1 }}}}
+  });
+
+  // 7 — WoW Impressions Grouped Bar
+  new Chart(document.getElementById('chartWoW'),{
+    type:'bar',
+    data:{
+      labels:['Facebook','Instagram','LinkedIn','Total'],
+      datasets:[
+        { label:'Aug 10–16 (Prior)', data:[0,1774,1252,3026], backgroundColor:[FB+'0.25)',IG+'0.30)',LI+'0.30)',G+'0.25)'], borderColor:[FB+'0.5)',IG+'0.6)',LI+'0.6)',GD], borderWidth:1.5, borderRadius:4 },
+        { label:'Aug 17–23 (This Week)', data:[823,432,555,1810], backgroundColor:[FB+'0.65)',IG+'0.70)',LI+'0.70)',G+'0.75)'], borderColor:[FB+'0.9)',IG+'0.9)',LI+'0.9)',GL], borderWidth:1.5, borderRadius:4 }
+      ]
+    },
+    options:{ responsive:true, plugins:{ legend:{ labels:{ color:'#B6B6B6', font:{size:12}, boxWidth:14 }}}, scales:{ x:{ grid:{display:false}, ticks:{ color:'#aaa', font:{size:13, weight:'700'}}}, y:{ grid:{color:gd}, ticks:gc }}}
+  });
+</script>
+
+</body>
+</html>
